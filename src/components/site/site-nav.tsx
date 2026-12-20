@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, Calendar } from "lucide-react";
 import { COMPANY, NAV_LINKS } from "@/content/site";
 import { Magnetic } from "./motion-primitives";
+import { BookMeetingModal } from "./book-meeting-modal";
 import { cn } from "@/lib/utils";
 import logoImg from "@/img/logo.png";
 
@@ -22,6 +23,7 @@ export function Logotype({ className }: { className?: string }) {
 export function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [meetingOpen, setMeetingOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => setOpen(false), [pathname]);
@@ -72,6 +74,16 @@ export function SiteNav() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <Magnetic strength={0.2} className="hidden md:inline-flex">
+              <button
+                type="button"
+                onClick={() => setMeetingOpen(true)}
+                className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3.5 py-2.5 text-sm font-semibold text-primary transition-colors duration-200 hover:bg-primary/20"
+              >
+                <Calendar className="h-4 w-4" />
+                Book a Meeting
+              </button>
+            </Magnetic>
             <Magnetic strength={0.25} className="hidden sm:inline-flex">
               <Link
                 to="/contact"
@@ -114,9 +126,22 @@ export function SiteNav() {
                 <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setMeetingOpen(true);
+              }}
+              className="focus-ring mt-2 flex w-full items-center justify-between rounded-xl bg-primary/15 px-4 py-3.5 text-base font-semibold text-primary transition-colors hover:bg-primary/20"
+            >
+              <span>Book a Meeting</span>
+              <Calendar className="h-4 w-4" />
+            </button>
           </motion.div>
         ) : null}
       </AnimatePresence>
+
+      <BookMeetingModal open={meetingOpen} onOpenChange={setMeetingOpen} />
     </header>
   );
 }
